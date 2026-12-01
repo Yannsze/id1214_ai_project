@@ -32,7 +32,7 @@ for video in duplicated_videos:
     else:
         print(f"Not found in ShuttleSet22/set: {target}")
 
-# Check that it only contains 50 matches
+# Check that it only contains 50 matches in ShuttleSet22
 remaining_folders = sorted(p.name for p in ShuttleSet22.iterdir() if p.is_dir())
 for i, folder_name in enumerate(remaining_folders, start=1):
     print(f"{i}. {folder_name}")
