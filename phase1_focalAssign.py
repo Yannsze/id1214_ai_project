@@ -146,3 +146,7 @@ print(rallies_df.head())
 print(double_rallies_df.head())
 print("Total rallies:", len(rallies_df))
 print("Total doubled training rows:", len(double_rallies_df))
+
+#Adding export here for models
+double_rallies_df. to_csv("Cleaned_rallies.csv", index =False)
+print("Saved dataset to Cleaned_rallies.csv!")
