@@ -14,6 +14,7 @@ x = df[input_features]
 y = df["outcome"]
 
 #Train/test split and initializing regularized MLR model
+#Keeps 80% of badminton rallies for training and holds back 20% unseen rallies for testing.
 x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
 baseline_model = LogisticRegression(max_iter=1000)
 
