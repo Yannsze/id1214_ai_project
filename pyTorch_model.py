@@ -2,9 +2,9 @@
 #online source: https://docs.pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html
 
 
-import pyTorch_model
-from pyTorch_model import nn
-from pyTorch_model import optim
+import torch
+from torch import nn
+from torch import optim
 import numpy as np
 import pandas as pd 
 from sklearn.model_selection import train_test_split
@@ -37,10 +37,10 @@ x_trainScaled = scaler.fit_transform(x_train)
 x_testScaled = scaler.transform(x_test)
 
 #Convert the data into pytorch tensors bcz it cannot train on pandas or python lists
-x_train = pyTorch_model.FloatTensor(x_trainScaled)
-x_test = pyTorch_model.FloatTensor(x_testScaled)
-y_train = pyTorch_model.LongTensor(y_train)
-y_test = pyTorch_model.LongTensor(y_test)
+x_train = torch.FloatTensor(x_trainScaled)
+x_test = torch.FloatTensor(x_testScaled)
+y_train = torch.LongTensor(y_train)
+y_test = torch.LongTensor(y_test)
 
 
 #Creating NNM for our project, took from https://docs.pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html#define-the-class
@@ -67,74 +67,57 @@ badminton_model = NeuralNetworkforBadminton(inputs=5, outputs=num_classes)
 
 #Loss function and optimization
 loss_fn = nn.CrossEntropyLoss()
-optimizer = pyTorch_model.optim.SGD(badminton_model.parameters(), lr=0.01)
+optimizer = torch.optim.Adam(badminton_model.parameters(), lr=0.01)
 
 #Optimizing model parameter and trainig: https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html
-def train_loop(dataloader, model, loss_fn, optimizer):
-    size = len(dataloader.dataset)
-    model.train()
-    for batch, (X, y) in enumerate(dataloader):
+def train_loop(model, loss_fn, optimizer, epochs=500):
+    for epoch  in range(epochs):
+        model.train()
+
         optimizer.zero_grad()  #clear old gradients
-        pred = model(X)   #forwaed pass
-        loss = loss_fn(pred, y)  #calculate loss
+        pred = model(x_train)   #forwaed pass
+        loss = loss_fn(pred, y_train)  #calculate loss
         # Backpropagation
         loss.backward()   #computes gradients, backward pass
         optimizer.step()   #update weights
-        optimizer.zero_grad()
-
-        if batch % 100 == 0:
-            loss, current = loss.item(), batch * batch + len(X)
-            print(f"loss: {loss:>7f}  [{current:>5d}/{size:>5d}]")
 
 
-def test_loop():
+        if (epoch +1) % 50 == 0:
+            print(f"Epoch [{epoch+1}/{epochs}], Loss: {loss.item():.4f}")
+
+print("Training the PyTorch NNM....")            
+train_loop(badminton_model, loss_fn, optimizer, epochs=500)
+print("Training has completed\n")
+
+
     # Set the model to evaluation mode - important for batch normalization and dropout layers
     # Unnecessary in this situation but added for best practices
-    model.eval()
-    size = len(dataloader.dataset)
-    num_batches = len(dataloader)
-    test_loss, correct = 0, 0
-
     # Evaluating the model with torch.no_grad() ensures that no gradients are computed during test mode
     # also serves to reduce unnecessary gradient computations and memory usage for tensors with requires_grad=True
-    with pyTorch_model.no_grad():
-        for X, y in dataloader:
-            pred = model(X)
-            test_loss += loss_fn(pred, y).item()
-            correct += (pred.argmax(1) == y).type(pyTorch_model.float).sum().item()
-
-    test_loss /= num_batches
-    correct /= size
-    print(f"Test Error: \n Accuracy: {(100*correct):>0.1f}%, Avg loss: {test_loss:>8f} \n")
-
-epochs = 10
-for t in range(epochs):
-    print(f"Epoch {t+1}\n-------------------------------")
-    train_loop(train_dataloader, badminton_model, loss_fn, optimizer)
-    test_loop(test_dataloader, badminton_model, loss_fn)
-print("Done!")
-
-
-
-
 
 #Evaluate using loss lose and brier score loss
 badminton_model.eval()
-with pyTorch_model.no_grad():
+with torch.no_grad():
     test_logits = badminton_model(x_test)
-    y_prediction_probs = pyTorch_model.softmax(test_logits, dim=1).numpy() #get predicted probabilities
+    y_prediction_probs = torch.softmax(test_logits, dim=1).numpy() #get predicted probabilities
 
 
 test_log_loss = log_loss(y_test, y_prediction_probs) #calculate log loss
 #For multiclass brier score, 
 y_test_dummies = pd.get_dummies(y_test). values
 test_brier_score = np.mean(np.sum((y_prediction_probs - y_test_dummies) ** 2, axis=1)) #mean squared error across all clases
+
 print(f"Evaluation Results")
 print(f"Test set Log Loss: {test_log_loss: .4}")
 print(f"Test set Brier Score: {test_brier_score: .4}")
 
 
-
+#Inspect individual test probablities
+actual_text_labels = label.inverse_transform(y_test.numpy())
+predictions_df = pd.DataFrame(y_prediction_probs, columns=label.classes_)
+predictions_df["actual_outcome"] = actual_text_labels
+print("\nFirst 10 test rows with model probabilities and actual results:")
+print(predictions_df.head(10))
 
 
 #When presented with some training data, our untrained network is likely not to give the correct answer.
