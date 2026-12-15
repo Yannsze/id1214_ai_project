@@ -1,13 +1,15 @@
 
 import pandas as pd
+import numpy as np 
+import joblib
+from pathlib import Path
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, log_loss
-import numpy as np
 
 
 #Step 1: load the symmetrically doubled dataset from pase 1 to train this model
-df = pd.read_csv("Cleaned_rallies.csv")
-dfTest = pd.read_csv("Test_rallies.csv")
+df = pd.read_csv("../cleaned_rallies.csv")
+dfTest = pd.read_csv("../Test_rallies.csv")
 
 #Defining inputs and outputs, x takes all the inputs from the data and y give sthe outcomes
 input_features = ["set_num", "rally_num", "focal_score", "opp_score", "focal_serving"]
@@ -68,5 +70,10 @@ print(f"Test Accuracy:  {accuracy:.4f}")
 print(f"Test Log Loss:  {loss:.4f}")
 print(f"Test Brier:     {brier:.4f}")
 
+Path("models").mkdir(exist_ok=True)
+
+joblib.dump(baseline_model, "models/logistic_model.pkl")
+
+print("Model saved!")
 
 

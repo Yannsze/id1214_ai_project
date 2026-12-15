@@ -1,13 +1,15 @@
 
 #online source: https://docs.pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html
 
-
-import torch
-from torch import nn
 import numpy as np
 import pandas as pd 
+import torch
+import joblib
+
+from pathlib import Path
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.metrics import accuracy_score, log_loss
+from torch import nn
 
 #Step 1: load the symmetrically doubled dataset from pase 1 to train this model
 df = pd.read_csv("Cleaned_rallies.csv")
@@ -140,7 +142,25 @@ print(f"Accuracy: {accuracy:.4f}")
 print(f"Log Loss: {logloss:.4f}")
 print(f"Brier Score: {brier:.4f}")
 
+# Save the trained ANN and preprocessing objects
+Path("models").mkdir(exist_ok=True)
 
+# 1. Save learned neural network weights
+torch.save(
+    badminton_model.state_dict(),
+    "models/ann_model.pth"
+)
+
+# 2. Save the scaler used during training
+joblib.dump(scaler, "models/scaler.pkl")
+
+# 3. Save the label encoder used during training
+joblib.dump(label, "models/label_encoder.pkl")
+
+# 4. Save feature names and their order
+joblib.dump(input_features, "models/input_features.pkl")
+
+print("ANN and preprocessing objects saved!")
 
 
 #When presented with some training data, our untrained network is likely not to give the correct answer.

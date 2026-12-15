@@ -50,6 +50,7 @@ def strokes_to_rally(strokes_df: pd.DataFrame) -> pd.DataFrame:
 
             n_strokes = len(rally_strokes)
             early_end = n_strokes <= 4
+            later_end = n_strokes > 4
 
             winner = last_stroke["getpoint_player"]
             loser = "B" if winner == "A" else "A"
@@ -61,6 +62,10 @@ def strokes_to_rally(strokes_df: pd.DataFrame) -> pd.DataFrame:
                 outcome_a = "focal_early_net" if loser == "A" else "opp_early_net"
             elif early_end and mapped_reason == "out":
                 outcome_a = "focal_early_out" if loser == "A" else "opp_early_out"
+            elif later_end and mapped_reason == "net":
+                outcome_a = "focal_later_net" if loser == "A" else "opp_later_net"
+            elif later_end and mapped_reason == "out":
+                outcome_a = "focal_later_out" if loser == "A" else "opp_later_out"
             else:
                 outcome_a = "focal_other_win" if winner == "A" else "opp_other_win"
 
@@ -88,8 +93,16 @@ def strokes_to_rally(strokes_df: pd.DataFrame) -> pd.DataFrame:
 FLIP_OUTCOME = {
     "focal_early_net": "opp_early_net",
     "opp_early_net": "focal_early_net",
+
     "focal_early_out": "opp_early_out",
     "opp_early_out": "focal_early_out",
+
+    "focal_later_net": "opp_later_net",
+    "opp_later_net": "focal_later_net",
+
+    "focal_later_out": "opp_later_out",
+    "opp_later_out": "focal_later_out",
+
     "focal_other_win": "opp_other_win",
     "opp_other_win": "focal_other_win",
 }
