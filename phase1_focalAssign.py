@@ -150,3 +150,5 @@ print("Total doubled training rows:", len(double_rallies_df))
 #Adding export here for models
 double_rallies_df. to_csv("Cleaned_rallies.csv", index =False)
 print("Saved dataset to Cleaned_rallies.csv!")
+
+print(double_rallies_df["outcome"].value_counts())
