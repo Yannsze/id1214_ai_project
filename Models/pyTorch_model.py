@@ -36,8 +36,6 @@ x_trainScaled = scaler.fit_transform(x_train)
 x_trainTensor = torch.FloatTensor(x_trainScaled)
 y_trainTensor = torch.LongTensor(y_train)
 
-
-
 #Similar steps with testing dataset
 dfTest = pd.read_csv("Test_rallies.csv")
 
@@ -69,8 +67,8 @@ class NeuralNetworkforBadminton(nn.Module):
     def forward(self, x):
         return self.net(x)
         
-
 badminton_model = NeuralNetworkforBadminton(inputs=len(input_features), outputs=len(label.classes_))
+
 #Loss function and optimization
 loss_fn = nn.CrossEntropyLoss()
 optimizer = torch.optim.SGD(badminton_model.parameters(), lr=0.01)
@@ -80,12 +78,11 @@ def train_loop(model, loss_fn, optimizer, epochs=500):
     for epoch  in range(epochs):
         model.train()
         optimizer.zero_grad()  #clear old gradients
-        logits = badminton_model(x_trainTensor)
+        logits = model(x_trainTensor)
         loss = loss_fn(logits, y_trainTensor)  #calculate loss
         # Backpropagation
         loss.backward()   #computes gradients, backward pass
         optimizer.step()   #update weights
-
 
         if epoch % 50 == 0:
             print(f"Epoch [{epoch}/{epochs}], Loss: {loss.item():.4f}")
@@ -95,19 +92,10 @@ print("Training the PyTorch NNM....")
 train_loop(badminton_model, loss_fn, optimizer, epochs=500)
 print("Training has completed\n")
 
-
-    # Set the model to evaluation mode - important for batch normalization and dropout layers
-    # Unnecessary in this situation but added for best practices
-    # Evaluating the model with torch.no_grad() ensures that no gradients are computed during test mode
-    # also serves to reduce unnecessary gradient computations and memory usage for tensors with requires_grad=True
-
-#Evaluate using loss lose and brier score loss
 badminton_model.eval()
 with torch.no_grad():
     logits = badminton_model(x_testTensor)
     probabilities = torch.softmax(logits, dim=1).numpy() #get predicted probabilities
-
-
 
 #put probablities into clean table with outcomes
 predictions_df = pd.DataFrame(probabilities, columns=label.classes_)
@@ -163,7 +151,3 @@ joblib.dump(input_features, "models/input_features.pkl")
 print("ANN and preprocessing objects saved!")
 
 
-#When presented with some training data, our untrained network is likely not to give the correct answer.
-# Loss function measures the degree of dissimilarity of obtained result to the target value, and it is the 
-# loss function that we want to minimize during training. To calculate the loss we make a prediction using 
-# the inputs of our given data sample and compare it against the true data label value.

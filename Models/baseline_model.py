@@ -8,8 +8,8 @@ from sklearn.metrics import accuracy_score, log_loss
 
 
 #Step 1: load the symmetrically doubled dataset from pase 1 to train this model
-df = pd.read_csv("../cleaned_rallies.csv")
-dfTest = pd.read_csv("../Test_rallies.csv")
+df = pd.read_csv("Cleaned_rallies.csv")
+dfTest = pd.read_csv("Test_rallies.csv")
 
 #Defining inputs and outputs, x takes all the inputs from the data and y give sthe outcomes
 input_features = ["set_num", "rally_num", "focal_score", "opp_score", "focal_serving"]
