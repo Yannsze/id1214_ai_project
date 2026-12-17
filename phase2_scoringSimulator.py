@@ -32,6 +32,7 @@ def game_finished(score_a, score_b):
             return True
 
     return False
+
 #Counterfactual helper: reduce a target error probability by 15% reduction
 def error_reduction(probabilities, classes, target_outcomes, reduction=0.15):
     probab = probabilities.copy()
@@ -172,6 +173,7 @@ def run_simulation(
     counterfactual_outcome=None, 
     counterfactual_reduction=0.15,
 ):
+        print(f"Running {n_matches} matches (counterfactual={counterfactual_outcome})...")
         results = [
             simulate_match(
                model, 
@@ -226,7 +228,7 @@ def show_results(name, win_a, win_b, diff_a, diff_b):
 
 
 # Compare baseline (0% reduction) vs. -15% early net and -15% early out for each model
-n = 1000
+n = 200
 for label, model, scaler, label_encoder, in [
     ("Logistic Regression", baseline_model, None, None),
     ("ANN", ann_model, scaler, label_encoder),
@@ -235,6 +237,7 @@ for label, model, scaler, label_encoder, in [
     basel_winA, basel_winB, basel_diffA, basel_diffB = run_simulation(
         model, starting_features, scaler=scaler, label_encoder=label_encoder, n_matches=n
     )
+
     # 2. Counterfactual simulation: 15% fewer focal_early_net errors
     net_winA, net_winB, net_diffA, net_diffB_ = run_simulation(
         model, 
@@ -242,14 +245,15 @@ for label, model, scaler, label_encoder, in [
         scaler=scaler, 
         label_encoder=label_encoder, 
         n_matches=n, 
-        counterfactual_outcome="focal_early_net",
+        counterfactual_outcome="focal_early_net"
     )
+
     # 3. Counterfactual simulation: 15% fewer focal_early_out errors
     out_winA, out_winB, out_diffA, out_diffB = run_simulation(
         model, 
         starting_features, 
         scaler=scaler, 
-        abel_encoder=label_encoder, 
+        label_encoder=label_encoder, 
         n_matches=n, 
         counterfactual_outcome="focal_early_out"
     )
