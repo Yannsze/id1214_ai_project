@@ -228,7 +228,7 @@ def show_results(name, win_a, win_b, diff_a, diff_b):
 
 
 # Compare baseline (0% reduction) vs. -15% early net and -15% early out for each model
-n = 1000
+n = 2000
 for label, model, scaler, label_encoder, in [
     ("Logistic Regression", baseline_model, None, None),
     ("ANN", ann_model, scaler, label_encoder),
