@@ -2,7 +2,7 @@
 
 The public dataset used in this project is provided by CoachAI (ShuttleSet & ShuttleSet22)
 
-@article{ShuttleSet,
+@article{ShuttleSet,\\
   author    = {Wei{-}Yao Wang and
                Yung{-}Chang Huang and
                Tsi{-}Ui Ik and
