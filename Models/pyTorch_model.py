@@ -124,6 +124,26 @@ brier = np.mean(
     np.sum((probabilities - y_test_onehot) ** 2, axis=1)
 )
 
+# _________Class frequency baseline_____________
+#Find share (probability) of each out in training data
+class_priors = pd.Series(y_train). value_counts(normalize=True).sort_index().values
+#Give every test rally those same training probabilities
+baseline_probabilities = np.repeat([class_priors], len(y_test), axis=0)
+#Pick the single common class for accuracy
+most_common_class = np.argmax(class_priors)
+baseline_predictions = np.full(len(y_test), most_common_class)
+#Compute 3 matrics 
+baseline_accuracy = accuracy_score(y_test, baseline_predictions)
+baseline_logloss = log_loss(y_test,baseline_probabilities,labels=np.arange(len(label.classes_)))
+baseline_brier = np.mean(np.sum((baseline_probabilities - y_test_onehot) ** 2, axis=1))
+
+#Print all outcomes
+print("\nClass Frequency Baseline Results")
+print("--------------------")
+print(f"Accuracy: {baseline_accuracy:.4f}")
+print(f"Log Loss: {baseline_logloss:.4f}")
+print(f"Brier Score: {baseline_brier:.4f}")
+
 print("\nANN Test Results")
 print("--------------------")
 print(f"Accuracy: {accuracy:.4f}")
